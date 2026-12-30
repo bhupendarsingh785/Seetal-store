@@ -1,0 +1,34 @@
+name: mirror-model
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: mirror big-model releases from seetal-llm-2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          TAGS=$(gh release list -R bhupendarsingh785/seetal-llm-2 --limit 50 --json tagName --jq '.[].tagName' | grep '^big-model-' || true)
+          echo "staging tags: $TAGS"
+          for TAG in $TAGS; do
+            if gh release view "$TAG" -R bhupendarsingh785/Seetal-store >/dev/null 2>&1; then
+              echo "$TAG already mirrored"
+              continue
+            fi
+            echo "mirroring $TAG"
+            mkdir -p /tmp/dl
+            gh release download "$TAG" -R bhupendarsingh785/seetal-llm-2 -n kaggle-big-model.pt -D /tmp/dl --clobber
+            gh release create "$TAG" -R bhupendarsingh785/Seetal-store -t "SEETAL big model ($TAG)" -n "mirrored from seetal-llm-2" || true
+            gh release upload "$TAG" -R bhupendarsingh785/Seetal-store /tmp/dl/kaggle-big-model.pt --clobber
+            echo "mirrored $TAG"
+          done
