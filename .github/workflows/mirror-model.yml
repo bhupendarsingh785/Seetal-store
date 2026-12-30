@@ -30,7 +30,7 @@ jobs:
             fi
             echo "mirroring $TAG"
             mkdir -p /tmp/dl
-            gh release download "$TAG" -R bhupendarsingh785/seetal-llm-2 -n kaggle-big-model.pt -D /tmp/dl --clobber
+            gh release download "$TAG" -R bhupendarsingh785/seetal-llm-2 -p kaggle-big-model.pt -D /tmp/dl --clobber
             gh release create "$TAG" -R bhupendarsingh785/Seetal-store -t "SEETAL big model ($TAG)" -n "mirrored from seetal-llm-2" || true
             gh release upload "$TAG" -R bhupendarsingh785/Seetal-store /tmp/dl/kaggle-big-model.pt --clobber
             echo "mirrored $TAG"
